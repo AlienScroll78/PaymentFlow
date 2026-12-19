@@ -107,6 +107,28 @@ services:
       - monitoring
     restart: unless-stopped
 
+  # ── Distributed tracing ──────────────────────────────────────────────────
+
+  # Grafana Tempo — trace backend with tail-based sampling.
+  # Configuration: monitoring/tempo.yml
+  # Tempo HTTP API: http://localhost:3200
+  # OTLP gRPC receiver: localhost:4317
+  # OTLP HTTP receiver: localhost:4318
+  # See docs/distributed-tracing.md for the full sampling strategy.
+  tempo:
+    image: grafana/tempo:latest
+    command: ["-config.file=/etc/tempo.yml"]
+    volumes:
+      - ./monitoring/tempo.yml:/etc/tempo.yml:ro
+      - tempo-data:/tmp/tempo
+    ports:
+      - "3200:3200"   # Tempo HTTP API
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+    networks:
+      - monitoring
+    restart: unless-stopped
+
 networks:
   monitoring:
     driver: bridge
@@ -114,3 +136,4 @@ networks:
 volumes:
   prometheus_data:
   grafana_data:
+  tempo-data:
